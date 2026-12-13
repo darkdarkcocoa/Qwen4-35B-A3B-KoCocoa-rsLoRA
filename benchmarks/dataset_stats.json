@@ -1,0 +1,31 @@
+{
+  "sft_train_total": 6153,
+  "sft_val_total": 120,
+  "dpo_open_total": 400,
+  "thinking_ratio": 0.359,
+  "categories": {
+    "en_to_ko_translate": 445,
+    "ko_code_review": 347,
+    "ko_colloquial_chat": 684,
+    "ko_instruction": 1076,
+    "ko_reading_qa": 982,
+    "ko_deep_think": 1168,
+    "ko_math_think": 740,
+    "ko_prose_tone": 391,
+    "ko_tool_call_think": 55,
+    "ko_math_direct": 149,
+    "ko_tool_call": 116
+  },
+  "sources": {
+    "kuotient/orca-math-word-problems-193k-korean": 888,
+    "ewhk9887/korean_code_reviews_from_github": 347,
+    "NLPBada/korean-persona-chat-dataset-v2": 684,
+    "heegyu/open-korean-instructions": 1076,
+    "KorQuAD/squad_kor_v1:train": 982,
+    "lemon-mint/korean-realqa-reasoning-v01": 1168,
+    "Vjeong/korean-tone-sft-500": 391,
+    "synthetic/qwen4_ko_tools": 171,
+    "ChuGyouk/argilla-distilabel-math-preference-dpo-korean": 446
+  },
+  "eval_blacklist_size": 8187
+}

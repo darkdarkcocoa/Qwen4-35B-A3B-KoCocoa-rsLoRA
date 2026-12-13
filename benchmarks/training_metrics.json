@@ -1,0 +1,567 @@
+{
+  "args": {
+    "model": "Qwen/Qwen4-35B-A3B-FP8",
+    "sft_train": "/content/forge/data/sft_train.jsonl",
+    "sft_val": "/content/forge/data/sft_val.jsonl",
+    "dpo_train": "/content/forge/data/dpo_train_v2.jsonl",
+    "out": "/content/forge/out",
+    "max_len": 4096,
+    "rank": 16,
+    "alpha": 16,
+    "lm_head_rank": 24,
+    "lm_head_alpha": 24,
+    "sft_lr": 5e-05,
+    "orpo_lr": 1.8e-05,
+    "orpo_beta": 0.3,
+    "sft_purity_w": 1.5,
+    "orpo_purity_w": 2.5,
+    "sft_steps": 320,
+    "orpo_steps": 290,
+    "sft_grad_accum": 8,
+    "orpo_grad_accum": 4,
+    "seed": 202612122,
+    "smoke_test": false
+  },
+  "sft_log": [
+    {
+      "step": 1,
+      "loss": 2.342,
+      "fmass": 0.017805,
+      "lr": 3.3333333333333333e-06
+    },
+    {
+      "step": 10,
+      "loss": 2.4698,
+      "fmass": 0.019815,
+      "lr": 3.3333333333333335e-05
+    },
+    {
+      "step": 20,
+      "loss": 1.3011,
+      "fmass": 0.011139,
+      "lr": 4.9970167022408685e-05
+    },
+    {
+      "step": 30,
+      "loss": 1.2627,
+      "fmass": 0.018778,
+      "lr": 4.9731977662049233e-05
+    },
+    {
+      "step": 40,
+      "loss": 1.3045,
+      "fmass": 0.014997,
+      "lr": 4.9258123807804715e-05
+    },
+    {
+      "step": 50,
+      "loss": 1.8777,
+      "fmass": 0.01605,
+      "lr": 4.855362842841111e-05
+    },
+    {
+      "step": 60,
+      "loss": 1.384,
+      "fmass": 0.012428,
+      "lr": 4.7625959350147905e-05
+    },
+    {
+      "step": 70,
+      "loss": 1.2533,
+      "fmass": 0.010376,
+      "lr": 4.648495009602168e-05
+    },
+    {
+      "step": 80,
+      "loss": 1.7718,
+      "fmass": 0.010848,
+      "lr": 4.5142695647975993e-05
+    },
+    {
+      "step": 90,
+      "loss": 1.3692,
+      "fmass": 0.005963,
+      "lr": 4.361342423707385e-05
+    },
+    {
+      "step": 100,
+      "loss": 1.1334,
+      "fmass": 0.004781,
+      "lr": 4.191334652070895e-05
+    },
+    {
+      "step": 110,
+      "loss": 1.1906,
+      "fmass": 0.003661,
+      "lr": 4.006048374560445e-05
+    },
+    {
+      "step": 120,
+      "loss": 1.6721,
+      "fmass": 0.006446,
+      "lr": 3.8074476718114706e-05
+    },
+    {
+      "step": 130,
+      "loss": 0.7677,
+      "fmass": 0.002338,
+      "lr": 3.597637760679167e-05
+    },
+    {
+      "step": 140,
+      "loss": 1.4853,
+      "fmass": 0.003616,
+      "lr": 3.3788426784161216e-05
+    },
+    {
+      "step": 150,
+      "loss": 1.235,
+      "fmass": 0.003327,
+      "lr": 3.1533817073241556e-05
+    },
+    {
+      "step": 160,
+      "loss": 1.2247,
+      "fmass": 0.002324,
+      "lr": 2.923644789784955e-05
+    },
+    {
+      "step": 170,
+      "loss": 1.216,
+      "fmass": 0.002042,
+      "lr": 2.692067194276276e-05
+    },
+    {
+      "step": 180,
+      "loss": 1.2184,
+      "fmass": 0.002174,
+      "lr": 2.4611037009202603e-05
+    },
+    {
+      "step": 190,
+      "loss": 1.727,
+      "fmass": 0.003276,
+      "lr": 2.2332025802034607e-05
+    },
+    {
+      "step": 200,
+      "loss": 1.3122,
+      "fmass": 0.002653,
+      "lr": 2.010779640700622e-05
+    },
+    {
+      "step": 210,
+      "loss": 0.7949,
+      "fmass": 0.001435,
+      "lr": 1.796192620902814e-05
+    },
+    {
+      "step": 220,
+      "loss": 1.0225,
+      "fmass": 0.002236,
+      "lr": 1.5917161966028815e-05
+    },
+    {
+      "step": 230,
+      "loss": 1.4551,
+      "fmass": 0.002524,
+      "lr": 1.399517868766172e-05
+    },
+    {
+      "step": 240,
+      "loss": 2.5212,
+      "fmass": 0.003684,
+      "lr": 1.2216349874810906e-05
+    },
+    {
+      "step": 250,
+      "loss": 0.4096,
+      "fmass": 0.000736,
+      "lr": 1.0599531555413309e-05
+    },
+    {
+      "step": 260,
+      "loss": 1.5106,
+      "fmass": 0.002403,
+      "lr": 9.161862405871748e-06
+    },
+    {
+      "step": 270,
+      "loss": 0.9274,
+      "fmass": 0.001542,
+      "lr": 7.918582076821507e-06
+    },
+    {
+      "step": 280,
+      "loss": 0.8331,
+      "fmass": 0.001104,
+      "lr": 6.882869649042397e-06
+    },
+    {
+      "step": 290,
+      "loss": 1.4534,
+      "fmass": 0.001956,
+      "lr": 6.065703931923894e-06
+    },
+    {
+      "step": 300,
+      "loss": 1.5994,
+      "fmass": 0.001871,
+      "lr": 5.47574708535445e-06
+    },
+    {
+      "step": 310,
+      "loss": 0.8344,
+      "fmass": 0.000887,
+      "lr": 5.119252798671747e-06
+    },
+    {
+      "step": 320,
+      "loss": 0.9065,
+      "fmass": 0.001442,
+      "lr": 5e-06
+    }
+  ],
+  "orpo_log": [
+    {
+      "step": 1,
+      "tot": 1.4921,
+      "nll": 1.1987,
+      "pref": 0.9779,
+      "acc": 0.5,
+      "fmass": 0.002311
+    },
+    {
+      "step": 10,
+      "tot": 1.0181,
+      "nll": 0.8627,
+      "pref": 0.5181,
+      "acc": 0.75,
+      "fmass": 0.00131
+    },
+    {
+      "step": 20,
+      "tot": 1.4122,
+      "nll": 1.211,
+      "pref": 0.6708,
+      "acc": 0.75,
+      "fmass": 0.001508
+    },
+    {
+      "step": 30,
+      "tot": 1.7281,
+      "nll": 1.451,
+      "pref": 0.924,
+      "acc": 0.25,
+      "fmass": 0.001498
+    },
+    {
+      "step": 40,
+      "tot": 2.1573,
+      "nll": 1.8094,
+      "pref": 1.1597,
+      "acc": 0.25,
+      "fmass": 0.001652
+    },
+    {
+      "step": 50,
+      "tot": 1.0523,
+      "nll": 0.852,
+      "pref": 0.6678,
+      "acc": 0.5,
+      "fmass": 0.000471
+    },
+    {
+      "step": 60,
+      "tot": 1.7977,
+      "nll": 1.4617,
+      "pref": 1.1198,
+      "acc": 0.25,
+      "fmass": 0.000993
+    },
+    {
+      "step": 70,
+      "tot": 1.399,
+      "nll": 1.1089,
+      "pref": 0.967,
+      "acc": 0.5,
+      "fmass": 0.000625
+    },
+    {
+      "step": 80,
+      "tot": 1.4548,
+      "nll": 1.1899,
+      "pref": 0.8831,
+      "acc": 0.5,
+      "fmass": 0.001242
+    },
+    {
+      "step": 90,
+      "tot": 1.1818,
+      "nll": 1.0057,
+      "pref": 0.587,
+      "acc": 0.75,
+      "fmass": 0.001106
+    },
+    {
+      "step": 100,
+      "tot": 1.0989,
+      "nll": 0.9437,
+      "pref": 0.5174,
+      "acc": 0.75,
+      "fmass": 0.001189
+    },
+    {
+      "step": 110,
+      "tot": 1.0702,
+      "nll": 0.8566,
+      "pref": 0.7119,
+      "acc": 0.5,
+      "fmass": 0.000787
+    },
+    {
+      "step": 120,
+      "tot": 1.0489,
+      "nll": 0.8624,
+      "pref": 0.6217,
+      "acc": 1.0,
+      "fmass": 0.000875
+    },
+    {
+      "step": 130,
+      "tot": 0.9395,
+      "nll": 0.7894,
+      "pref": 0.5002,
+      "acc": 1.0,
+      "fmass": 0.000594
+    },
+    {
+      "step": 140,
+      "tot": 0.9874,
+      "nll": 0.7935,
+      "pref": 0.6464,
+      "acc": 0.5,
+      "fmass": 0.000405
+    },
+    {
+      "step": 150,
+      "tot": 1.1734,
+      "nll": 0.9895,
+      "pref": 0.613,
+      "acc": 1.0,
+      "fmass": 0.000588
+    },
+    {
+      "step": 160,
+      "tot": 1.3714,
+      "nll": 1.0963,
+      "pref": 0.917,
+      "acc": 0.25,
+      "fmass": 0.000734
+    },
+    {
+      "step": 170,
+      "tot": 1.524,
+      "nll": 1.2417,
+      "pref": 0.9408,
+      "acc": 0.25,
+      "fmass": 0.000462
+    },
+    {
+      "step": 180,
+      "tot": 1.3866,
+      "nll": 1.2012,
+      "pref": 0.6181,
+      "acc": 0.5,
+      "fmass": 0.00116
+    },
+    {
+      "step": 190,
+      "tot": 2.2379,
+      "nll": 1.9437,
+      "pref": 0.9807,
+      "acc": 0.25,
+      "fmass": 0.001036
+    },
+    {
+      "step": 200,
+      "tot": 1.0734,
+      "nll": 0.8838,
+      "pref": 0.6321,
+      "acc": 0.75,
+      "fmass": 0.000534
+    },
+    {
+      "step": 210,
+      "tot": 1.2899,
+      "nll": 1.1207,
+      "pref": 0.564,
+      "acc": 0.75,
+      "fmass": 0.000785
+    },
+    {
+      "step": 220,
+      "tot": 1.1726,
+      "nll": 0.9893,
+      "pref": 0.6112,
+      "acc": 0.75,
+      "fmass": 0.000488
+    },
+    {
+      "step": 230,
+      "tot": 1.0486,
+      "nll": 0.8663,
+      "pref": 0.6076,
+      "acc": 0.5,
+      "fmass": 0.000449
+    },
+    {
+      "step": 240,
+      "tot": 1.0751,
+      "nll": 0.9013,
+      "pref": 0.5793,
+      "acc": 0.75,
+      "fmass": 0.000646
+    },
+    {
+      "step": 250,
+      "tot": 1.2542,
+      "nll": 1.075,
+      "pref": 0.5971,
+      "acc": 0.75,
+      "fmass": 0.000973
+    },
+    {
+      "step": 260,
+      "tot": 1.0816,
+      "nll": 0.8985,
+      "pref": 0.6104,
+      "acc": 0.75,
+      "fmass": 0.000408
+    },
+    {
+      "step": 270,
+      "tot": 1.1142,
+      "nll": 0.8822,
+      "pref": 0.7731,
+      "acc": 0.75,
+      "fmass": 0.000602
+    },
+    {
+      "step": 280,
+      "tot": 2.0854,
+      "nll": 1.7923,
+      "pref": 0.977,
+      "acc": 0.25,
+      "fmass": 0.000664
+    },
+    {
+      "step": 290,
+      "tot": 1.1372,
+      "nll": 0.9449,
+      "pref": 0.6412,
+      "acc": 0.5,
+      "fmass": 0.001131
+    }
+  ],
+  "val": {
+    "init": 2.4309,
+    "sft-step-160": 1.3164,
+    "sft-final": 1.2847,
+    "orpo-final": 1.3191
+  },
+  "val_foreign_mass": {
+    "init": 0.023835,
+    "sft-step-160": 0.003043,
+    "sft-final": 0.00182,
+    "orpo-final": 0.000499
+  },
+  "soup_50_50": {
+    "adapter_a": "/content/forge/out/sft-final",
+    "adapter_b": "/content/forge/out/orpo-final",
+    "out_dir": "/content/forge/out/soup-50-50",
+    "alpha": 0.5,
+    "weight_a": 0.5,
+    "weight_b": 0.5,
+    "num_tensors": 382,
+    "num_lora_pairs_checked": 191,
+    "mean_effective_delta_cosine": 1.00026,
+    "min_effective_delta_cosine": 0.999897,
+    "mean_effective_delta_rel_err": 0.007807
+  },
+  "soup_35_65": {
+    "adapter_a": "/content/forge/out/sft-final",
+    "adapter_b": "/content/forge/out/orpo-final",
+    "out_dir": "/content/forge/out/soup-35-65",
+    "alpha": 0.65,
+    "weight_a": 0.35,
+    "weight_b": 0.65,
+    "num_tensors": 382,
+    "num_lora_pairs_checked": 191,
+    "mean_effective_delta_cosine": 1.000269,
+    "min_effective_delta_cosine": 0.999924,
+    "mean_effective_delta_rel_err": 0.006975
+  },
+  "gguf": {
+    "sft-final": {
+      "adapter_dir": "/content/forge/out/sft-final",
+      "outfile": "/content/forge/out/qwen4-35b-a3b-kococoa-rslora-sft-final-f16.gguf",
+      "outtype": "f16",
+      "merge_shared_inputs": true,
+      "arch": "qwen4exp",
+      "lora_alpha": 16.0,
+      "use_rslora": true,
+      "input_lora_pairs": 191,
+      "output_lora_pairs": 191,
+      "output_gguf_tensors": 382,
+      "file_size_mb": 33.05,
+      "max_abs_delta_err": 1.48e-05,
+      "min_delta_cosine": 1.0
+    },
+    "orpo-final": {
+      "adapter_dir": "/content/forge/out/orpo-final",
+      "outfile": "/content/forge/out/qwen4-35b-a3b-kococoa-rslora-orpo-final-f16.gguf",
+      "outtype": "f16",
+      "merge_shared_inputs": true,
+      "arch": "qwen4exp",
+      "lora_alpha": 16.0,
+      "use_rslora": true,
+      "input_lora_pairs": 191,
+      "output_lora_pairs": 191,
+      "output_gguf_tensors": 382,
+      "file_size_mb": 33.05,
+      "max_abs_delta_err": 2.5e-05,
+      "min_delta_cosine": 1.0
+    },
+    "soup-50-50": {
+      "adapter_dir": "/content/forge/out/soup-50-50",
+      "outfile": "/content/forge/out/qwen4-35b-a3b-kococoa-rslora-soup-50-50-f16.gguf",
+      "outtype": "f16",
+      "merge_shared_inputs": true,
+      "arch": "qwen4exp",
+      "lora_alpha": 16.0,
+      "use_rslora": true,
+      "input_lora_pairs": 191,
+      "output_lora_pairs": 191,
+      "output_gguf_tensors": 382,
+      "file_size_mb": 33.05,
+      "max_abs_delta_err": 1.66e-05,
+      "min_delta_cosine": 1.0
+    },
+    "soup-35-65": {
+      "adapter_dir": "/content/forge/out/soup-35-65",
+      "outfile": "/content/forge/out/qwen4-35b-a3b-kococoa-rslora-soup-35-65-f16.gguf",
+      "outtype": "f16",
+      "merge_shared_inputs": true,
+      "arch": "qwen4exp",
+      "lora_alpha": 16.0,
+      "use_rslora": true,
+      "input_lora_pairs": 191,
+      "output_lora_pairs": 191,
+      "output_gguf_tensors": 382,
+      "file_size_mb": 33.05,
+      "max_abs_delta_err": 1.69e-05,
+      "min_delta_cosine": 1.0
+    }
+  }
+}

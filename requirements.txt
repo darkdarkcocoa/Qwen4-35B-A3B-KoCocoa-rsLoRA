@@ -1,0 +1,10 @@
+# Core dependencies for training, PEFT inference, GGUF conversion, and benchmarking
+torch>=2.5.0
+transformers>=4.51.0
+peft>=0.14.0
+safetensors>=0.4.5
+datasets>=3.0.0
+huggingface-hub>=0.28.0
+numpy>=1.26.0
+matplotlib>=3.9.0
+accelerate>=1.2.0

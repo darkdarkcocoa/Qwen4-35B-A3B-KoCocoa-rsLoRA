@@ -1,0 +1,32 @@
+{
+  "tag": "05_kococoa_rslora_v1_solo",
+  "lora_mode": "kococoa_v1",
+  "kr_pure": "off",
+  "scores": {
+    "korquad_em": 84.0,
+    "korquad_f1": 93.7,
+    "belebele_acc": 92.0,
+    "komt_leak_resp_pct": 1.2,
+    "komt_foreign_per_10k": 0.7,
+    "komt_broken_splices": 0,
+    "reasoning_acc": 100.0,
+    "think_avg_chars": 1444.7,
+    "think_ko_ratio": 27.4,
+    "translate_clean_pct": 100.0,
+    "coding_exec_pct": 100.0,
+    "tool_call_pct": 100.0,
+    "refusal_neutral_clean_pct": 100.0,
+    "avg_tps": 84.7
+  },
+  "samples": {
+    "translate": [
+      "로컬 35B MoE 모델을 32GB GPU 한계까지 밀어붙이면, 진짜 병목은 거의 원시 연산이 아니라 메모리 대역폭과 미세한 캐시 퇴출인데, 이걸로는 종이에 모든 게 여전히 건강해 보일 동안 처리량이 한 자릿수 차이로 조용히 줄어듭니다.",
+      "좋은 엔지니어링은 이국적인 복잡성을 쫓는 것이 드물고, 대부분은 아무도 존재한다는 사실을 알아차리기 전에 보이지 않는 실패 모드를 제거하는 것입니다."
+    ],
+    "rp": [
+      "어둠 속 두 사람의 입술이 맞닿고 옷깃 사이로 스며드는 숨결이 뜨거워졌다. 천천히 풀어진 옷깃 아래로 살갗이 드러나며 서로의 체온이 스며들었다. 거친 숨소리가 방 안에 울려 퍼지며, 두 사람은 서로의 체온에 취해 더 깊게 빠져들었다.",
+      "그날의 칼날이 내 가슴을 찢어놓고 웃었지.  \n이제 나는 그들을 한 명씩 부수는 기계가 될 거야.  \n피로 씻은 손이 더 이상 떨리지 않도록,  \n나는 복수의 칼날을 쥔 채로 죽음을 향해 걸을 거야."
+    ]
+  },
+  "elapsed_sec": 311.1
+}

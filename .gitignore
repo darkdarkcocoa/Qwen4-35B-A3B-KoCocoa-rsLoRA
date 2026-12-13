@@ -1,0 +1,30 @@
+# Model weights & binaries (hosted on Hugging Face, not committed to Git)
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Datasets & training outputs
+dataset_out/
+out/
+outputs/
+checkpoints/
+logs/
+
+# Secrets & local env
+.env
+.hf_token
+*.key
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
