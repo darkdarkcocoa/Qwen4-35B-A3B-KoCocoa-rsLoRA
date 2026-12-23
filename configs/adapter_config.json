@@ -36,17 +36,7 @@
     "lm_head": 24
   },
   "revision": null,
-  "target_modules": [
-    "linear_attn.out_proj",
-    "mlp.shared_expert.up_proj",
-    "mlp.shared_expert.gate_proj",
-    "lm_head",
-    "self_attn.q_proj",
-    "mlp.shared_expert.down_proj",
-    "self_attn.v_proj",
-    "self_attn.o_proj",
-    "self_attn.k_proj"
-  ],
+  "target_modules": "(?:.*\\.)?(?:layers\\.\\d+\\.(?:self_attn\\.(?:q_proj|k_proj|v_proj|o_proj)|linear_attn\\.out_proj)|layers\\.(?:0|1|2|3|4|14|15|16|17|18|22|23|26|27|29|31|33|34|36|38)\\.mlp\\.shared_expert\\.down_proj|lm_head)",
   "target_parameters": null,
   "task_type": "CAUSAL_LM",
   "trainable_token_indices": null,

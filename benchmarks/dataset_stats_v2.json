@@ -1,0 +1,56 @@
+{
+  "version": "kococoa-v2",
+  "seed": 240035,
+  "sft_train_total": 8276,
+  "sft_val_total": 247,
+  "thinking_ratio": 0.299,
+  "categories": {
+    "en_to_ko_translate": 479,
+    "ko_boundary_repair": 168,
+    "ko_code_review": 350,
+    "ko_colloquial_chat": 632,
+    "ko_deep_think": 1166,
+    "ko_instruction": 1061,
+    "ko_math_direct": 142,
+    "ko_math_think": 400,
+    "ko_math_verified": 389,
+    "ko_mcqa_comprehension": 389,
+    "ko_prose_tone": 573,
+    "ko_python_exec": 544,
+    "ko_reading_qa": 1594,
+    "ko_to_en_translate": 239,
+    "ko_tool_call": 134,
+    "ko_tool_call_think": 16
+  },
+  "sources": {
+    "ChuGyouk/argilla-distilabel-math-preference-dpo-korean": 275,
+    "KorQuAD/squad_kor_v1:train": 1070,
+    "NLPBada/korean-persona-chat-dataset-v2": 632,
+    "Vjeong/korean-tone-sft-500": 372,
+    "cleanroom/ko_boundary_and_prose_v2": 369,
+    "cleanroom/ko_verified_python_v2": 544,
+    "cleanroom/ko_verified_solver": 389,
+    "cleanroom/kococoa_idiomatic_parallel_v2": 718,
+    "cleanroom/qwen4_ko_multischema_tools_v2": 191,
+    "ewhk9887/korean_code_reviews_from_github": 350,
+    "heegyu/open-korean-instructions": 1020,
+    "klue/klue:mrc": 524,
+    "klue/klue:nli_mcqa": 389,
+    "kuotient/orca-math-word-problems-193k-korean": 267,
+    "lemon-mint/korean-realqa-reasoning-v01": 1166
+  },
+  "guard_exact_hashes": 8289,
+  "guard_25grams": 55509,
+  "audit_train": {
+    "eval_overlap_violations": 0,
+    "refusal_boilerplate_in_targets": 0,
+    "foreign_script_in_ko_targets": 0,
+    "malformed_tool_call_targets": 0
+  },
+  "audit_val": {
+    "eval_overlap_violations": 0,
+    "refusal_boilerplate_in_targets": 0,
+    "foreign_script_in_ko_targets": 0,
+    "malformed_tool_call_targets": 0
+  }
+}

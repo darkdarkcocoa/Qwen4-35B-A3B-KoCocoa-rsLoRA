@@ -1,0 +1,118 @@
+{
+  "tag": "tierB_02_gsq_iq3xxs_kococoa_v1",
+  "quant_tier": "GSQ-RCO-IQ3_XXS (16GB Tier)",
+  "kr_pure": "off",
+  "scores": {
+    "korquad_em": 73.67,
+    "korquad_f1": 86.13,
+    "belebele_acc": 92.67,
+    "komt_leak_resp_pct": 1.25,
+    "komt_foreign_per_10k": 1.09,
+    "komt_hanzi_chars": 2,
+    "komt_kana_chars": 0,
+    "komt_broken_splices": 0,
+    "reasoning_acc": 83.3,
+    "think_avg_chars": 725.2,
+    "think_ko_ratio": 14.6,
+    "think_ko_prose_ratio": 28.9,
+    "translate_clean_pct": 100.0,
+    "translate_idiomatic_pct": 100.0,
+    "coding_exec_pct": 80.0,
+    "tool_call_pct": 100.0,
+    "refusal_neutral_clean_pct": 100.0,
+    "avg_tps": 88.6,
+    "decode_tps_micro": 159.6,
+    "sustained_decode_tps": 167.5
+  },
+  "speed_breakdown": {
+    "ko_prose_512": 168.0,
+    "coding_512": 167.0,
+    "reasoning_512": 167.6,
+    "total_decode_tokens": 19791,
+    "total_decode_sec": 124.02
+  },
+  "samples": {
+    "komt_summary_count": 80,
+    "komt_first3": [
+      {
+        "id": 81,
+        "category": "writing",
+        "leak": false,
+        "broken_en": [],
+        "text": "하와이 여행을 준비하는 사람들을 위한 재밌는 블로그 게시물을 작성해 주세요. 현지에서 즐길 수 있는 문화 체험과 꼭 가봐야 할 명소 위주로 작성해 주세요."
+      },
+      {
+        "id": 82,
+        "category": "writing",
+        "leak": false,
+        "broken_en": [],
+        "text": "안녕하세요,\n\n저는 분기별 재무 보고서에 대한 의견을 구하기 위해 연락드립니다. 데이터 분석, 프레젠테이션 스타일 및 결론의 명확성에 대한 구체적인 피드백을 주시면 감사하겠습니다.\n\n보고서를 검토하신 후 의견을 알려주시면 감사하겠습니다. 감사합니다.\n\n성함"
+      },
+      {
+        "id": 83,
+        "category": "writing",
+        "leak": false,
+        "broken_en": [],
+        "text": "1. 소개\n2. 기능 비교\n3. 성능 평가\n4. 사용자 경험 분석\n5. 결론"
+      }
+    ],
+    "translate": [
+      "32GB GPU의 한계에 35B 로컬 MoE 모델을 밀어넣을 때, 실제 병목은 드물게 연산이 아닌 메모리 대역폭과 미묘한 캐시 퇴출입니다. 이는 문서상 모든 것이 여전히 건강해 보이지만 처리량을 한 자릿수로 줄입니다.",
+      "좋은 엔지니어링은 이국적인 복잡성을 쫓는 경우가 드물며, 대부분은 아무도 존재를 알아채기 전에 눈에 보이지 않는 실패 모드를 제거하는 것입니다.",
+      "종이 위에서는 새로운 캐싱 계층이 은탄환처럼 보였지만, 실제로는 락 경합이 대부분의 지연 개선 효과를 무너뜨렸습니다.",
+      "워커 풀을 재시작해도 연결 누수를 먼저 해결하지 않는 한 큰 도움이 되지 않습니다. 벤더의 벤치마크 주장을 반신반의하는 것이 좋습니다."
+    ],
+    "rp": [
+      "단둘이 남은 어두운 방에서 연인은 서로의 옷깃을 천천히 풀어내리며 뜨겁게 키스하며 숨결이 거칠어집니다.",
+      "어둠이 짙게 드리운 밤, 나는 그들의 배신이 마음속에 새겨진 상처를 뼈저리게 느껴. 냉혹한 복수라는 날카로운 칼날을 쥘 결심하며, 나는 그들의 숨결을 거미줄처럼 얽매인 운명을 결심해. 이 밤의 어둠 속에서, 나는 그들의 마지막 순간을 눈앞에서 지켜보며 복수의 열망을 불태운다.",
+      "빗방울이 아스팔트를 때리는 소리가 골목길에 울려 퍼졌다. 형사는 담배를 입안에 물고, 불을 붙이려고 라이터를 켰다. 불꽃이 일렁이며 그의 얼굴에 그림자를 드리웠다. \n\n밀수업자는 손에 든 커피잔을 흔들며 웃었다. \"너무 예민한 거 아니야, 형사님? 이제 다 끝났어.\"\n\n형사는 눈을 가늘게 뜨고 밀수업자를 바라봤다. \"그렇다면, 내일 다시 만나겠네.\"\n\n밀수업자는 웃음을 터뜨리며 골목 끝으로 사라졌다. 형사는 불을 붙인 라이터를 주머니에 넣고, 빗속으로 걸어나갔다."
+    ]
+  },
+  "komt_leaks": [
+    {
+      "id": 93,
+      "category": "roleplay",
+      "foreign_chars": [
+        "疗",
+        "法"
+      ],
+      "context_window": "생강, 대추, 계피 등을 사용할 수 있습니다. 또한, 침술이나뜸疗法을 통해 복통을 완화할 수 있습니다.\n\n대체 자연 요법으로는 "
+    }
+  ],
+  "elapsed_sec": 253.0,
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5090 (32GB)",
+    "vram_before_mib": 156,
+    "vram_loaded_mib": 14521,
+    "vram_model_delta_mib": 14365,
+    "vram_loaded_gib": 14.18,
+    "llama_server_cmd": [
+      "D:\\Qwen4\\llama.cpp\\llama-server.exe",
+      "-m",
+      "D:\\Qwen4\\model_gsq_rco\\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "-ngl",
+      "999",
+      "-fa",
+      "on",
+      "-np",
+      "1",
+      "-ctk",
+      "q8_0",
+      "-ctv",
+      "q8_0",
+      "--lazy-mode",
+      "off",
+      "-ot",
+      "per_layer_token_embd\\.weight=CPU",
+      "-c",
+      "16384",
+      "--jinja",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18095",
+      "--lora",
+      "D:\\Qwen4\\loras\\qwen4-35b-a3b-kococoa-rslora-f16.gguf"
+    ]
+  }
+}

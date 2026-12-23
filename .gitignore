@@ -8,6 +8,8 @@
 
 # Datasets & training outputs
 dataset_out/
+downloads/
+hf_stage/
 out/
 outputs/
 checkpoints/
