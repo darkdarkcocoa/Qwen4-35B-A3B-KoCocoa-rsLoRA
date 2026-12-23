@@ -1,27 +1,23 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Hardware-Tiered llama-server Launcher for Qwen4-35B-A3B + KoCocoa-rsLoRA v2
+# Hardware-Tiered llama-server Launcher for Qwen4-35B-A3B + KoCocoa-rsLoRA v2 (19.06 MB, 61 projections)
 # Supports 12GB, 16GB, 24GB, and 32GB+ VRAM GPUs out of the box!
 #
 # Usage:
-#   TIER=16gb ./scripts/run_vram_tiers.sh Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf downloads/qwen4-35b-a3b-kococoa-v2-turbo-f16.gguf
-#   TIER=32gb ./scripts/run_vram_tiers.sh Qwen4-35B-A3B-Q6_K.gguf downloads/qwen4-35b-a3b-kococoa-v2-full-f16.gguf
+#   TIER=16gb ./scripts/run_vram_tiers.sh Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf downloads/qwen4-35b-a3b-kococoa-v2-f16.gguf
+#   TIER=32gb ./scripts/run_vram_tiers.sh Qwen4-35B-A3B-Q6_K.gguf downloads/qwen4-35b-a3b-kococoa-v2-f16.gguf
 
 set -euo pipefail
 
 TIER="${TIER:-16gb}"
 BASE_GGUF="${1:?Please pass path to base Qwen4-35B-A3B GGUF as arg 1}"
-DEFAULT_LORA="qwen4-35b-a3b-kococoa-v2-turbo-f16.gguf"
-if [[ "${TIER}" == "32gb" ]]; then
-  DEFAULT_LORA="qwen4-35b-a3b-kococoa-v2-full-f16.gguf"
-fi
-LORA_GGUF="${2:-${DEFAULT_LORA}}"
+LORA_GGUF="${2:-qwen4-35b-a3b-kococoa-v2-f16.gguf}"
 PORT="${PORT:-8080}"
 
 case "${TIER}" in
   12gb)
     # 12 GB VRAM GPUs (RTX 3060 12GB / 4070 12GB / 5070 12GB):
-    # Keeps PLE on CPU + offloads top 10 layers' routed MoE experts to system RAM while keeping attention + KoCocoa-v2-Turbo on GPU.
+    # Keeps PLE on CPU + offloads top 10 layers' routed MoE experts to system RAM while keeping attention + KoCocoa v2 on GPU.
     exec llama-server \
       -m "${BASE_GGUF}" \
       --lora "${LORA_GGUF}" \
@@ -31,7 +27,7 @@ case "${TIER}" in
     ;;
   16gb)
     # 16 GB VRAM GPUs (RTX 4060 Ti 16GB / 4070 Ti Super / 4080 / 5060 Ti 16GB / 5070 Ti / 5080):
-    # Verified ~14.15 GiB GPU VRAM with ISTA-DASLab GSQ-RCO IQ3_XXS + 16K Q8_0 KV cache!
+    # Verified 14.16 GiB GPU VRAM & 187.2 tok/s with ISTA-DASLab GSQ-RCO IQ3_XXS + 16K Q8_0 KV cache!
     exec llama-server \
       -m "${BASE_GGUF}" \
       --lora "${LORA_GGUF}" \
@@ -51,7 +47,7 @@ case "${TIER}" in
     ;;
   32gb|*)
     # 32 GB+ VRAM GPUs (RTX 5090 32GB / RTX PRO 6000 / Mac Unified 48GB+):
-    # Runs dealignai / Unsloth Q6_K flagship quant + KoCocoa-v2-Full at maximum fidelity & speed!
+    # Runs dealignai / Unsloth Q6_K flagship quant + KoCocoa v2 at 175.4 tok/s & 0/80 foreign leak!
     exec llama-server \
       -m "${BASE_GGUF}" \
       --lora "${LORA_GGUF}" \

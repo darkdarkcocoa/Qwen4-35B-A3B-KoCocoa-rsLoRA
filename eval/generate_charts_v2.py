@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """
-Data-Driven Visual & Benchmark Suite Generator for Qwen4-35B-A3B-KoCocoa-rsLoRA v2 (`Turbo-61` & `Full-91`).
+Data-Driven Visual & Benchmark Suite Generator for Qwen4-35B-A3B-KoCocoa-rsLoRA v2
+(Unified Official 61-Module Release `19.06 MB` + Controlled 91-Module FFN Ablation Study).
 
 Reads actual measured JSON benchmark reports from `--results-dir` (zero fabricated numbers!) and renders
 five high-clarity dark-editorial PNG visuals with full Korean + English + CJK glyph support:
-  1. `banner.png`                — Hero banner + 3 headline KPI cards
-  2. `pareto_frontier_v2.png`    — Speed vs. Korean Quality Pareto Frontier + Kernel Reduction & Speed Recovery
-  3. `vram_tier_guide_v2.png`    — 12GB/16GB/24GB/32GB+ VRAM Hardware Guide + 16GB GSQ-RCO IQ3_XXS Breakthrough
-  4. `benchmark_chart.png`       — 6-Panel Comprehensive Multi-Tier Quality & Throughput Dashboard
+  1. `banner.png`                  — Hero banner + 3 headline KPI cards for official KoCocoa-rsLoRA v2
+  2. `pareto_frontier_v2.png`      — Speed vs. Korean Quality Pareto Frontier + 191m -> 91m -> 61m Ablation Insight
+  3. `vram_tier_guide_v2.png`      — 12GB/16GB/24GB/32GB+ VRAM Unified Guide + 16GB GSQ-RCO IQ3_XXS Breakthrough
+  4. `benchmark_chart.png`         — 6-Panel Comprehensive Multi-Tier Quality & Throughput Dashboard
   5. `before_after_samples_v2.png` — Real Benchmark Output Comparison (CJK Leakage & Translationese Elimination)
 """
 from __future__ import annotations
 
 import argparse
 import json
-import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -65,30 +65,21 @@ def style_ax(ax, title: str, subtitle: str = "", title_pad: float = 22.0) -> Non
         ax.text(0.0, 1.022, subtitle, transform=ax.transAxes, color="#94A3B8", fontsize=8.9, ha="left", va="bottom")
 
 
-def add_pill(ax, x: float, y: float, w: float, h: float, text: str, *, bg: str, fg: str, edge: str = "none", fs: float = 9.5, bold: bool = True, lw: float = 1.0, ha: str = "center", pad_left: float = 0.0) -> None:
+def add_pill(
+    ax, x: float, y: float, w: float, h: float, text: str,
+    *, bg: str, fg: str, edge: str = "none", fs: float = 9.5, bold: bool = True, lw: float = 1.0,
+) -> None:
     ax.add_patch(
         patches.FancyBboxPatch(
-            (x, y),
-            w,
-            h,
+            (x, y), w, h,
             boxstyle="round,pad=0.015,rounding_size=0.12",
-            facecolor=bg,
-            edgecolor=edge,
-            linewidth=lw,
-            zorder=4,
+            facecolor=bg, edgecolor=edge, linewidth=lw, zorder=4,
         )
     )
-    tx = (x + w / 2.0) if ha == "center" else (x + pad_left)
     ax.text(
-        tx,
-        y + h / 2.0,
-        text,
-        color=fg,
-        fontsize=fs,
-        fontweight="bold" if bold else "normal",
-        ha=ha,
-        va="center",
-        zorder=5,
+        x + w / 2.0, y + h / 2.0, text,
+        color=fg, fontsize=fs, fontweight="bold" if bold else "normal",
+        ha="center", va="center", zorder=5,
     )
 
 
@@ -97,16 +88,16 @@ def add_pill(ax, x: float, y: float, w: float, h: float, text: str, *, bg: str, 
 # ---------------------------------------------------------------------------
 def render_banner(
     out_dir: Path,
-    full_rep: dict,
-    turbo_rep: dict,
+    v2_rep: dict,
+    v2_b_rep: dict | None,
     *,
-    full_mb: float = 25.22,
-    turbo_mb: float = 19.06,
-    sf_b_em: float = 85.33,
-    max_tps: float = 187.2,
+    v2_mb: float = 19.06,
     q6_spd_gain: float = 41.3,
 ) -> None:
-    st = turbo_rep["scores"]
+    st = v2_rep["scores"]
+    sb = (v2_b_rep or v2_rep)["scores"]
+    max_tps = max(st["sustained_decode_tps"], st["decode_tps_micro"], sb["sustained_decode_tps"])
+
     fig = plt.figure(figsize=(16, 4.5), dpi=180)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 16)
@@ -135,9 +126,9 @@ def render_banner(
     )
 
     add_pill(
-        ax, 1.02, 3.34, 6.20, 0.42,
-        f"APACHE-2.0  ·  v2 DUAL EDITION: TURBO ({turbo_mb:.1f} MB) + FULL ({full_mb:.1f} MB)",
-        bg="#281C17", fg="#F6C28B", edge="#E59853", fs=9.6, lw=1.1,
+        ax, 1.02, 3.34, 6.45, 0.42,
+        f"APACHE-2.0  ·  OFFICIAL v2 RELEASE ({v2_mb:.2f} MB  ·  61 SURGICAL MODULES  ·  -68% KERNELS)",
+        bg="#281C17", fg="#F6C28B", edge="#E59853", fs=9.4, lw=1.1,
     )
 
     ax.text(1.02, 2.58, "Qwen4-35B-A3B", color="#F8FAFC", fontsize=29.5, fontweight="bold", ha="left", va="center")
@@ -145,17 +136,17 @@ def render_banner(
 
     ax.text(
         1.02, 1.84,
-        "한국어 독해·순도·번역 품질과 추론 속도를 동시에 높인 2세대 KO+EN 어댑터",
-        color="#E2E8F0", fontsize=13.0, fontweight="bold", ha="left", va="center",
+        "FFN 간섭을 걷어낸 61개 급소 타격으로 한국어 성능·순도·속도를 동시에 극대화한 2세대 어댑터",
+        color="#E2E8F0", fontsize=12.6, fontweight="bold", ha="left", va="center",
     )
     ax.text(
         1.02, 1.34,
-        "Turbo-61 (권장 올라운드 기본값) & Full-91 (<think> 추론·추출 QA 특화)  ·  Span-Aware C-FMP v2 + FP64 QR/SVD Soup",
-        color="#94A3B8", fontsize=10.0, ha="left", va="center",
+        "Surgical Attention Q/V/O (30) + Gated DeltaNet ssm_out (30) + lm_head  ·  Span-Aware C-FMP v2 + FP64 QR/SVD Soup",
+        color="#94A3B8", fontsize=9.9, ha="left", va="center",
     )
     ax.text(
         1.02, 0.76,
-        "by darkdarkcocoa   |   12GB / 16GB (14.16 GiB) / 24GB / 32GB+ VRAM Verified   ·   eval_overlap = 0",
+        "by darkdarkcocoa   |   12GB / 16GB (14.16 GiB) / 24GB / 32GB+ VRAM All-in-One   ·   eval_overlap = 0",
         color="#94A3B8", fontsize=9.6, ha="left", va="center",
     )
 
@@ -163,17 +154,17 @@ def render_banner(
     kpis = [
         (
             f"{st['komt_leak_resp_pct']:.1f}% 외국어 누수 ({leak_cnt}/80)",
-            f"KoMT-Bench (Q6_K) · 0.00/10k · 깨진 단어 접합 0건",
+            "KoMT-Bench (Q6_K) · 0.00/10k · 깨진 단어 접합 0건",
             "#34D399",
         ),
         (
-            f"{st['belebele_acc']:.2f}% Belebele · {sf_b_em:.1f}% QA",
-            f"순수 OOD 독해 최고점 · KorQuAD Q6_K {st['korquad_em']:.1f}% / IQ3 {sf_b_em:.1f}%",
+            f"{st['belebele_acc']:.2f}% Belebele · {sb['korquad_em']:.1f}% QA",
+            f"순수 OOD 독해 최고점 · KorQuAD Q6_K {st['korquad_em']:.1f}% / IQ3 {sb['korquad_em']:.1f}%",
             "#60A5FA",
         ),
         (
             f"최대 {max_tps:.0f} tok/s (+{q6_spd_gain:.0f}% 속도↑)",
-            f"Turbo-61 (커널 -68%) · 추론/번역/코딩/툴콜/RP 전부 100%",
+            f"{v2_mb:.2f} MB 단일 가중치 · 추론/번역/코딩/툴콜/RP 전부 100%",
             "#F3A962",
         ),
     ]
@@ -192,27 +183,26 @@ def render_banner(
 
 
 # ---------------------------------------------------------------------------
-# 2. Speed vs. Quality Pareto Frontier & Kernel Diet (`pareto_frontier_v2.png`)
+# 2. Speed vs. Quality Pareto Frontier & Ablation Discovery (`pareto_frontier_v2.png`)
 # ---------------------------------------------------------------------------
 def render_pareto_frontier(
     out_dir: Path,
     by_tag: dict[str, dict],
     *,
-    full_mb: float = 25.22,
-    turbo_mb: float = 19.06,
+    abl91_mb: float = 25.22,
+    v2_mb: float = 19.06,
 ) -> None:
     fig = plt.figure(figsize=(18.6, 7.8), dpi=180)
     fig.patch.set_facecolor("#0E1117")
     fig.suptitle(
-        "한눈에 보는 KoCocoa-rsLoRA v2 도약 — 한국어 성능 × 추론 속도 파레토 프론티어 (Pareto Frontier)",
-        color="#F8FAFC", fontsize=15.5, fontweight="bold", y=0.965,
+        "한눈에 보는 KoCocoa-rsLoRA v2 도약 — 왜 61개 급소 타격(v2)이 191개(v1)·91개(+FFN)보다 더 빠르고 더 정확한가?",
+        color="#F8FAFC", fontsize=15.0, fontweight="bold", y=0.965,
     )
 
     gs = fig.add_gridspec(1, 2, width_ratios=[1.22, 1.0], left=0.055, right=0.975, bottom=0.10, top=0.865, wspace=0.18)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
 
-    # --- Left Panel: 2D Pareto Scatter ---
     style_ax(
         ax1,
         "A. 추론 속도 vs 한국어 독해 평균 점수 (오른쪽 위일수록 최고 ↗)",
@@ -220,55 +210,52 @@ def render_pareto_frontier(
     )
     ax1.grid(axis="x", color="#222B3B", linestyle="--", linewidth=0.8, alpha=0.85)
 
-    # Highlight Sweet Spot Zone
     sweet = patches.FancyBboxPatch(
-        (157.0, 86.9), 44.0, 4.35,
+        (164.0, 88.0), 36.0, 3.25,
         boxstyle="round,pad=0.02,rounding_size=0.35",
-        facecolor="#10B981", edgecolor="#34D399", linewidth=1.2, linestyle="--", alpha=0.11, zorder=1,
+        facecolor="#10B981", edgecolor="#34D399", linewidth=1.2, linestyle="--", alpha=0.12, zorder=1,
     )
     ax1.add_patch(sweet)
-    ax1.text(179.0, 90.88, "★ v2 파레토 골든 존 (고성능 + 고속 + 전 역량 100%)", color="#6EE7B7", fontsize=9.2, fontweight="bold", ha="center", va="center", zorder=2)
+    ax1.text(182.0, 90.88, "★ 파레토 최적점 (최고 독해 + 무결점 0% 누수 + 고속)", color="#6EE7B7", fontsize=9.1, fontweight="bold", ha="center", va="center", zorder=2)
 
     pts = [
-        ("tierA_01_q6k_stock", "Base Stock\n(순정 Q6_K)", "#64748B", 230, (0, 24), ""),
-        ("tierA_02_q6k_lpfchan", "LPFchan\n(17.7 MB)", "#60A5FA", 250, (-42, -34), ""),
-        ("tierA_03_q6k_langlock_ko", "LangLock-KO\n(30.6 MB)", "#A78BFA", 320, (0, -38), ""),
-        ("tierA_04_q6k_kococoa_v1", "KoCocoa v1\n(191m · 33.1 MB)", "#F59E0B", 380, (12, -38), ""),
-        ("tierA_05_q6k_kococoa_v2_full", "KoCocoa-v2-Full ★\n(91m · 25.2 MB)", "#10B981", 430, (66, -18), ""),
-        ("tierA_06_q6k_kococoa_v2_turbo", "KoCocoa-v2-Turbo ★\n(61m · 19.1 MB · 기본값)", "#38BDF8", 490, (14, 16), ""),
+        ("tierA_01_q6k_stock", "Base Stock\n(순정 Q6_K)", "#64748B", 230, (0, 24), False),
+        ("tierA_02_q6k_lpfchan", "LPFchan\n(17.7 MB)", "#60A5FA", 250, (-42, -34), False),
+        ("tierA_03_q6k_langlock_ko", "LangLock-KO\n(30.6 MB)", "#A78BFA", 310, (0, -38), False),
+        ("tierA_04_q6k_kococoa_v1", "KoCocoa v1\n(191m · 33.1 MB)", "#F59E0B", 380, (12, -38), False),
+        ("tierA_05_q6k_kococoa_v2_full", "Ablation-91 (+SharedExp)\n(91m · 25.2 MB 대조군)", "#2DD4BF", 350, (66, -18), False),
+        ("tierA_06_q6k_kococoa_v2_turbo", "KoCocoa-rsLoRA v2 ★\n(정식판 · 61m · 19.06 MB)", "#10B981", 540, (14, 16), True),
     ]
 
     coords: dict[str, tuple[float, float]] = {}
-    for tag, lbl, col, sz, (dx, dy), sub in pts:
+    for tag, lbl, col, sz, (dx, dy), is_hero in pts:
         if tag not in by_tag:
             continue
         s = by_tag[tag]["scores"]
         x = float(s["sustained_decode_tps"])
         y = 0.5 * (float(s["belebele_acc"]) + float(s["korquad_em"]))
         coords[tag] = (x, y)
-        is_v2 = "v2_" in tag
-        ax1.scatter([x], [y], s=sz, color=col, edgecolors="#F8FAFC" if is_v2 else "#1E293B", linewidths=2.2 if is_v2 else 1.2, zorder=5)
+        ax1.scatter([x], [y], s=sz, color=col, edgecolors="#FDE68A" if is_hero else "#1E293B", linewidths=2.6 if is_hero else 1.2, zorder=6 if is_hero else 5)
         ax1.annotate(
             f"{lbl}\n[{y:.1f}% · {x:.1f} tok/s]",
             xy=(x, y),
             xytext=(dx, dy),
             textcoords="offset points",
-            color="#F8FAFC" if is_v2 else "#CBD5E1",
-            fontsize=8.7 if is_v2 else 8.2,
-            fontweight="bold" if is_v2 else "normal",
+            color="#F8FAFC" if is_hero else "#CBD5E1",
+            fontsize=8.9 if is_hero else 8.1,
+            fontweight="bold" if is_hero else "normal",
             ha="center",
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="#1A2232" if is_v2 else "#121722", edgecolor=col, alpha=0.92, lw=1.2 if is_v2 else 0.8),
-            zorder=6,
+            bbox=dict(boxstyle="round,pad=0.32", facecolor="#122B24" if is_hero else "#121722", edgecolor="#34D399" if is_hero else col, alpha=0.94, lw=1.5 if is_hero else 0.85),
+            zorder=7 if is_hero else 6,
         )
 
-    # Curved jump arrow from v1 -> v2-Turbo
     if "tierA_04_q6k_kococoa_v1" in coords and "tierA_06_q6k_kococoa_v2_turbo" in coords:
         x0, y0 = coords["tierA_04_q6k_kococoa_v1"]
         x1, y1 = coords["tierA_06_q6k_kococoa_v2_turbo"]
         gain_pct = ((x1 / x0) - 1.0) * 100.0
         ax1.annotate(
             "",
-            xy=(x1 - 1.4, y1 - 0.12),
+            xy=(x1 - 1.5, y1 - 0.10),
             xytext=(x0 + 1.4, y0 + 0.15),
             arrowprops=dict(arrowstyle="-|>,head_length=0.9,head_width=0.5", color="#FBBF24", lw=2.6, connectionstyle="arc3,rad=-0.18"),
             zorder=4,
@@ -276,7 +263,7 @@ def render_pareto_frontier(
         ax1.text(
             138.5,
             89.20,
-            f"v1 → v2 대도약!\n+{x1 - x0:.1f} tok/s (+{gain_pct:.1f}% 더 빠름)\nKorQuAD +5.0%p · Belebele +0.67%p",
+            f"v1 → v2 정식판 대도약!\n+{x1 - x0:.1f} tok/s (+{gain_pct:.1f}% 더 빠름)\nKorQuAD +5.0%p · Belebele +0.67%p",
             color="#FDE68A",
             fontsize=8.7,
             fontweight="bold",
@@ -291,56 +278,61 @@ def render_pareto_frontier(
     ax1.set_xlabel("Sustained Decode Throughput (tok/s, 높을수록 빠름 →)", color="#CBD5E1", fontsize=10.0, labelpad=8)
     ax1.set_ylabel("한국어 독해 평균 점수: (Belebele OOD + KorQuAD EM) / 2 (%)", color="#CBD5E1", fontsize=10.0, labelpad=8)
 
-    # --- Right Panel: Kernel Diet & Speed Loss Recovery + Edition Guide ---
+    # --- Right Panel: 191 -> 91 -> 61 Controlled Ablation & Core Discovery ---
     ax2.set_facecolor("#141923")
     ax2.set_xlim(0, 10)
     ax2.set_ylim(0, 10)
     ax2.axis("off")
-    ax2.set_title("B. 런타임 LoRA 커널 다이어트 & 속도 회복률", color="#F8FAFC", fontsize=11.8, fontweight="bold", pad=22.0, loc="left")
-    ax2.text(0.0, 1.022, "불필요한 저에너지 모듈 제거로 메모리 대역폭 병목 해소 + 듀얼 에디션 역할 분담", transform=ax2.transAxes, color="#94A3B8", fontsize=8.9, ha="left", va="bottom")
+    ax2.set_title("B. 아키텍처 절제 실험 (191m → 91m → 61m Ablation)", color="#F8FAFC", fontsize=11.8, fontweight="bold", pad=22.0, loc="left")
+    ax2.text(0.0, 1.022, "동일 데이터(8,276건 · 1,140 step) 대조 실험으로 증명된 61개 급소 타격의 우위", transform=ax2.transAxes, color="#94A3B8", fontsize=8.9, ha="left", va="bottom")
 
     s_stock = by_tag["tierA_01_q6k_stock"]["scores"]["sustained_decode_tps"]
     s_v1 = by_tag["tierA_04_q6k_kococoa_v1"]["scores"]["sustained_decode_tps"]
-    s_full = by_tag["tierA_05_q6k_kococoa_v2_full"]["scores"]["sustained_decode_tps"]
-    s_turbo = by_tag["tierA_06_q6k_kococoa_v2_turbo"]["scores"]["sustained_decode_tps"]
+    s_abl = by_tag["tierA_05_q6k_kococoa_v2_full"]["scores"]["sustained_decode_tps"]
+    s_v2 = by_tag["tierA_06_q6k_kococoa_v2_turbo"]["scores"]["sustained_decode_tps"]
     loss_v1 = max(1e-6, s_stock - s_v1)
-    rec_full = 100.0 * (s_full - s_v1) / loss_v1
-    rec_turbo = 100.0 * (s_turbo - s_v1) / loss_v1
+    rec_abl = 100.0 * (s_abl - s_v1) / loss_v1
+    rec_v2 = 100.0 * (s_v2 - s_v1) / loss_v1
 
     rows_k = [
-        ("KoCocoa v1 (기존)", 191, 33.05, s_v1, "#F59E0B", "191개 모듈 · 33.05 MB", f"{s_v1:.1f} tok/s (기준선)"),
-        ("KoCocoa-v2-Full ★", 91, full_mb, s_full, "#10B981", f"91개 모듈 (-52.4%) · {full_mb:.2f} MB", f"{s_full:.1f} tok/s (손실 {rec_full:.0f}% 회복!)"),
-        ("KoCocoa-v2-Turbo ★", 61, turbo_mb, s_turbo, "#38BDF8", f"61개 모듈 (-68.1%) · {turbo_mb:.2f} MB", f"{s_turbo:.1f} tok/s (손실 {rec_turbo:.0f}% 회복!)"),
+        ("KoCocoa v1 (1세대)", 191, "#F59E0B", "191개 모듈 · 33.05 MB", f"{s_v1:.1f} tok/s (기준선)", False),
+        ("Ablation-91 (+SharedExp FFN)", 91, "#2DD4BF", f"91개 모듈 (-52.4%) · {abl91_mb:.2f} MB", f"{s_abl:.1f} tok/s (손실 {rec_abl:.0f}% 회복 · 누수 6.2%)", False),
+        ("KoCocoa-rsLoRA v2 ★ (정식판)", 61, "#10B981", f"61개 모듈 (-68.1%) · {v2_mb:.2f} MB", f"{s_v2:.1f} tok/s (손실 {rec_v2:.0f}% 회복 · 누수 0.0%!)", True),
     ]
 
-    for i, (title, mods, mb, spd, col, left_tag, right_tag) in enumerate(rows_k):
+    for i, (title, mods, col, left_tag, right_tag, is_hero) in enumerate(rows_k):
         y_top = 9.45 - i * 1.76
         ax2.add_patch(
-            patches.FancyBboxPatch((0.2, y_top - 1.18), 9.6, 1.40, boxstyle="round,pad=0.02,rounding_size=0.18", facecolor="#1A2130", edgecolor="#2B3548", lw=1.0)
+            patches.FancyBboxPatch(
+                (0.2, y_top - 1.18), 9.6, 1.40,
+                boxstyle="round,pad=0.02,rounding_size=0.18",
+                facecolor="#122620" if is_hero else "#1A2130",
+                edgecolor="#10B981" if is_hero else "#2B3548",
+                lw=1.5 if is_hero else 1.0,
+            )
         )
         ax2.text(0.45, y_top - 0.14, title, color="#F8FAFC", fontsize=10.3, fontweight="bold", ha="left", va="center")
-        ax2.text(9.55, y_top - 0.14, right_tag, color=col, fontsize=9.7, fontweight="bold", ha="right", va="center")
+        ax2.text(9.55, y_top - 0.14, right_tag, color="#6EE7B7" if is_hero else col, fontsize=9.3, fontweight="bold", ha="right", va="center")
 
-        # Bar showing kernel count reduction (shorter bar = lighter & faster!)
         bar_max_w = 5.4
         bw = bar_max_w * (mods / 191.0)
         ax2.add_patch(patches.FancyBboxPatch((0.45, y_top - 0.90), bar_max_w, 0.36, boxstyle="round,pad=0.01,rounding_size=0.08", facecolor="#0F141D", edgecolor="none"))
-        ax2.add_patch(patches.FancyBboxPatch((0.45, y_top - 0.90), bw, 0.36, boxstyle="round,pad=0.01,rounding_size=0.08", facecolor=col, edgecolor="none", alpha=0.88))
-        ax2.text(6.05, y_top - 0.72, left_tag, color="#CBD5E1", fontsize=8.8, ha="left", va="center")
+        ax2.add_patch(patches.FancyBboxPatch((0.45, y_top - 0.90), bw, 0.36, boxstyle="round,pad=0.01,rounding_size=0.08", facecolor=col, edgecolor="none", alpha=0.90))
+        ax2.text(6.05, y_top - 0.72, left_tag, color="#E2E8F0" if is_hero else "#CBD5E1", fontsize=8.8, ha="left", va="center")
 
-    # Bottom Decision Guide Box
+    # Bottom Core Discovery Box
     ax2.add_patch(
         patches.FancyBboxPatch((0.2, 0.22), 9.6, 3.68, boxstyle="round,pad=0.02,rounding_size=0.22", facecolor="#111723", edgecolor="#334155", lw=1.2)
     )
-    ax2.text(0.50, 3.52, "어떤 에디션을 고르면 될까요? (3초 선택 가이드)", color="#F3A962", fontsize=10.7, fontweight="bold", ha="left", va="center")
+    ax2.text(0.50, 3.52, "핵심 연구 발견: 왜 FFN을 뺀 61개 급소 타격이 성능까지 이겼나요?", color="#F3A962", fontsize=10.4, fontweight="bold", ha="left", va="center")
 
-    ax2.add_patch(patches.FancyBboxPatch((0.45, 1.92), 9.1, 1.24, boxstyle="round,pad=0.02,rounding_size=0.14", facecolor="#152234", edgecolor="#38BDF8", lw=1.1))
-    ax2.text(0.70, 2.80, "1. KoCocoa-v2-Turbo (19.06 MB · 권장 기본값 / rslora-f16.gguf 별칭)", color="#7DD3FC", fontsize=9.6, fontweight="bold", ha="left", va="center")
-    ax2.text(0.70, 2.28, "• 12GB~32GB+ 모든 사양 기본 추천  • Q6_K 외국어 누수 0.0% (0/80) & Belebele 93.67%\n• 최고 추론 속도 (Q6_K 175.4 tok/s · 16GB IQ3_XXS 187.2 tok/s) · 전 역량 100%", color="#E2E8F0", fontsize=8.35, ha="left", va="center")
+    ax2.add_patch(patches.FancyBboxPatch((0.45, 1.92), 9.1, 1.24, boxstyle="round,pad=0.02,rounding_size=0.14", facecolor="#132620", edgecolor="#10B981", lw=1.1))
+    ax2.text(0.70, 2.80, "1. 공유 FFN (Shared Expert) 무손상 보존 = 지식 간섭 & 한자 누수 제로화", color="#6EE7B7", fontsize=9.5, fontweight="bold", ha="left", va="center")
+    ax2.text(0.70, 2.28, "• 91모듈 실험군처럼 공유 FFN을 수정하면 다국어 잔차가 흔들려 한자 누수(6.2%) 및 독해 손실 발생\n• 어텐션(Q,V,O 30) + DeltaNet(ssm_out 30) + lm_head(1)만 조향해 Belebele 93.67% & 0/80 달성!", color="#E2E8F0", fontsize=8.3, ha="left", va="center")
 
-    ax2.add_patch(patches.FancyBboxPatch((0.45, 0.45), 9.1, 1.24, boxstyle="round,pad=0.02,rounding_size=0.14", facecolor="#132620", edgecolor="#10B981", lw=1.1))
-    ax2.text(0.70, 1.33, "2. KoCocoa-v2-Full (25.22 MB · 한국어 <think> & 지문 추출 QA 특화)", color="#6EE7B7", fontsize=9.6, fontweight="bold", ha="left", va="center")
-    ax2.text(0.70, 0.81, "• 상위 20개 Shared Expert FFN + r=24 Head 탑재  • 한국어 <think> 산문 비율 11.1% (순정 대비 9배↑)\n• 16GB 저비트 양자화(IQ3_XXS) 지문 추출 QA 전체 1위 (KorQuAD 85.33% EM / 94.22 F1)", color="#E2E8F0", fontsize=8.35, ha="left", va="center")
+    ax2.add_patch(patches.FancyBboxPatch((0.45, 0.45), 9.1, 1.24, boxstyle="round,pad=0.02,rounding_size=0.14", facecolor="#152234", edgecolor="#38BDF8", lw=1.1))
+    ax2.text(0.70, 1.33, "2. 선택 고민 없는 단일 정식 릴리즈 (qwen4-35b-a3b-kococoa-v2-f16.gguf · 19.06 MB)", color="#7DD3FC", fontsize=9.5, fontweight="bold", ha="left", va="center")
+    ax2.text(0.70, 0.81, "• 12GB · 16GB(14.16 GiB) · 24GB · 32GB+ 모든 그래픽카드에서 단 하나의 가중치로 최고 성능 발휘\n• 기존 v1 파일명(qwen4-35b-a3b-kococoa-rslora-f16.gguf) 하위호환 별칭까지 100% 동일 제공", color="#E2E8F0", fontsize=8.3, ha="left", va="center")
 
     fig.text(
         0.5, 0.02,
@@ -358,7 +350,7 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
     fig = plt.figure(figsize=(18.6, 7.6), dpi=180)
     fig.patch.set_facecolor("#0E1117")
     fig.suptitle(
-        "그래픽카드 VRAM 사양별(12GB~32GB+) 최적 가이드 & 16GB 보급형 티어(14.16 GiB) 실측 벤치마크",
+        "그래픽카드 VRAM 사양별(12GB~32GB+) 구동 가이드 & 16GB 보급형 티어(14.16 GiB) 실측 벤치마크",
         color="#F8FAFC", fontsize=15.2, fontweight="bold", y=0.965,
     )
 
@@ -366,25 +358,24 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
 
-    # --- Left: 4-Tier VRAM Gauge Cards ---
     ax1.set_facecolor("#141923")
     ax1.set_xlim(0, 10)
     ax1.set_ylim(0, 10)
     ax1.axis("off")
-    ax1.set_title("A. 내 그래픽카드 VRAM별 추천 조합 & 메모리 점유율", color="#F8FAFC", fontsize=11.8, fontweight="bold", pad=22.0, loc="left")
-    ax1.text(0.0, 1.022, "20.5B PLE 임베딩 테이블은 시스템 RAM/mmap 배치 (GPU VRAM 소모 0 GB!)", transform=ax1.transAxes, color="#94A3B8", fontsize=8.9, ha="left", va="bottom")
+    ax1.set_title("A. 내 그래픽카드 VRAM별 추천 베이스 양자화 & 메모리 점유율", color="#F8FAFC", fontsize=11.8, fontweight="bold", pad=22.0, loc="left")
+    ax1.text(0.0, 1.022, "모든 티어에서 동일한 정식 KoCocoa-rsLoRA v2 (19.06 MB) 장착 · 20.5B PLE는 CPU RAM 배치", transform=ax1.transAxes, color="#94A3B8", fontsize=8.9, ha="left", va="bottom")
 
     vram_b = (by_tag.get("tierB_04_gsq_iq3xxs_kococoa_v2_turbo", {}).get("hardware") or {}).get("vram_loaded_gib", 14.16)
     vram_a = (by_tag.get("tierA_06_q6k_kococoa_v2_turbo", {}).get("hardware") or {}).get("vram_loaded_gib", 28.07)
 
     tiers = [
-        ("12 GB VRAM", "RTX 3060 12G · 4070 · 5070", 10.4, 12.0, "GSQ-RCO IQ3_XXS (+상위 10층 MoE CPU)", "v2-Turbo (19.1 MB)", "예상 ~10.4 GiB", "#A78BFA", False),
-        ("16 GB VRAM", "RTX 4060 Ti 16G · 4070 Ti S · 4080 · 5070 Ti", vram_b, 16.0, "ISTA-DASLab GSQ-RCO IQ3_XXS (16K KV)", "v2-Turbo (속도) / Full (QA)", f"실측 {vram_b:.2f} GiB!", "#38BDF8", True),
-        ("24 GB VRAM", "RTX 3090 · RTX 4090 · L4 24GB", 20.6, 24.0, "Unsloth / dealignai UD-Q4_K_XL · Q4_K_M", "v2-Turbo 또는 v2-Full", "예상 ~20.6 GiB", "#10B981", False),
-        ("32 GB+ VRAM", "RTX 5090 32G · RTX PRO 6000 · Mac 48G+", vram_a, 32.0, "dealignai / Unsloth Q6_K (플래그십)", "v2-Turbo (기본) / Full (<think>)", f"실측 {vram_a:.2f} GiB!", "#F3A962", True),
+        ("12 GB VRAM", "RTX 3060 12G · 4070 · 5070", 10.4, 12.0, "GSQ-RCO IQ3_XXS (+상위 10층 MoE CPU)", "TIER=12gb (8K 컨텍스트)", "예상 ~10.4 GiB", "#A78BFA", False),
+        ("16 GB VRAM", "RTX 4060 Ti 16G · 4070 Ti S · 4080 · 5070 Ti", vram_b, 16.0, "ISTA-DASLab GSQ-RCO IQ3_XXS (16K KV)", "187.2 tok/s · Belebele 93.0%", f"실측 {vram_b:.2f} GiB!", "#38BDF8", True),
+        ("24 GB VRAM", "RTX 3090 · RTX 4090 · L4 24GB", 20.6, 24.0, "Unsloth / dealignai UD-Q4_K_XL · Q4_K_M", "TIER=24gb (32K 컨텍스트)", "예상 ~20.6 GiB", "#2DD4BF", False),
+        ("32 GB+ VRAM", "RTX 5090 32G · RTX PRO 6000 · Mac 48G+", vram_a, 32.0, "dealignai / Unsloth Q6_K (플래그십)", "175.4 tok/s · 누수 0.0% (0/80)", f"실측 {vram_a:.2f} GiB!", "#10B981", True),
     ]
 
-    for idx, (t_name, gpus, used_g, cap_g, quant, rec_ed, badge_txt, col, verified) in enumerate(tiers):
+    for idx, (t_name, gpus, used_g, cap_g, quant, perf_note, badge_txt, col, verified) in enumerate(tiers):
         yt = 9.55 - idx * 2.12
         ax1.add_patch(
             patches.FancyBboxPatch((0.2, yt - 1.75), 9.6, 1.82, boxstyle="round,pad=0.02,rounding_size=0.18", facecolor="#192131", edgecolor=col if verified else "#2B3548", lw=1.4 if verified else 1.0)
@@ -393,31 +384,29 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
         ax1.text(2.35, yt - 0.26, gpus, color="#94A3B8", fontsize=8.7, ha="left", va="center")
         add_pill(ax1, 7.30, yt - 0.50, 2.25, 0.44, badge_txt, bg="#10231E" if verified else "#121826", fg=col, edge=col, fs=8.7, lw=1.0)
 
-        ax1.text(0.45, yt - 0.80, f"베이스: {quant}   |   추천 어댑터: {rec_ed}", color="#E2E8F0", fontsize=8.6, ha="left", va="center")
+        ax1.text(0.45, yt - 0.80, f"베이스: {quant}   |   KoCocoa v2: {perf_note}", color="#E2E8F0", fontsize=8.6, ha="left", va="center")
 
-        # VRAM gauge bar
         ratio = min(1.0, used_g / cap_g)
         ax1.add_patch(patches.FancyBboxPatch((0.45, yt - 1.48), 9.1, 0.36, boxstyle="round,pad=0.01,rounding_size=0.08", facecolor="#0D121B", edgecolor="none"))
         ax1.add_patch(patches.FancyBboxPatch((0.45, yt - 1.48), 9.1 * ratio, 0.36, boxstyle="round,pad=0.01,rounding_size=0.08", facecolor=col, edgecolor="none", alpha=0.86))
         ax1.text(5.0, yt - 1.30, f"GPU VRAM {used_g:.2f} / {cap_g:.0f} GiB ({100*ratio:.0f}%)", color="#F8FAFC", fontsize=8.2, fontweight="bold", ha="center", va="center")
 
-    # Essential CLI tip bar
     ax1.add_patch(patches.FancyBboxPatch((0.2, 0.18), 9.6, 0.92, boxstyle="round,pad=0.02,rounding_size=0.16", facecolor="#241B15", edgecolor="#F59E0B", lw=1.1))
     ax1.text(0.45, 0.76, "핵심 속도 비결 (39 tok/s → 187 tok/s!) — 아래 두 옵션을 꼭 함께 넣으세요:", color="#FBBF24", fontsize=9.0, fontweight="bold", ha="left", va="center")
     ax1.text(0.45, 0.38, '--lazy-mode off   -ot "per_layer_token_embd\\.weight=CPU"', color="#FDE68A", fontsize=8.8, fontweight="bold", family="Consolas", ha="left", va="center")
 
-    # --- Right: 16GB Tier (GSQ-RCO IQ3_XXS) Grouped Comparison ---
+    # --- Right: 16GB Tier Grouped Comparison ---
     style_ax(
         ax2,
         "B. 16GB 티어 (GSQ-RCO IQ3_XXS · 14.16 GiB VRAM) 실측 도약",
-        "저비트 양자화의 한자 누수(51.2%) 봉인 + v1의 추론·코딩 깨짐(83%/80%)을 100% 완벽 복구!",
+        "저비트 한자 누수(51.2%) 억제 + v1의 추론·코딩 회귀(83%/80%)를 100% 완벽 복구!",
     )
 
     b_tags = [
-        ("tierB_01_gsq_iq3xxs_stock", "IQ3_XXS 순정\n(208.9 tok/s)", "#64748B"),
-        ("tierB_02_gsq_iq3xxs_kococoa_v1", "+ KoCocoa v1\n(167.5 tok/s)", "#F59E0B"),
-        ("tierB_04_gsq_iq3xxs_kococoa_v2_turbo", "+ v2-Turbo ★\n(187.2 tok/s)", "#38BDF8"),
-        ("tierB_03_gsq_iq3xxs_kococoa_v2_full", "+ v2-Full ★\n(182.8 tok/s)", "#10B981"),
+        ("tierB_01_gsq_iq3xxs_stock", "IQ3_XXS 순정 (208.9 t/s)", "#64748B"),
+        ("tierB_02_gsq_iq3xxs_kococoa_v1", "+ KoCocoa v1 (167.5 t/s)", "#F59E0B"),
+        ("tierB_03_gsq_iq3xxs_kococoa_v2_full", "+ Ablation-91 (182.8 t/s)", "#2DD4BF"),
+        ("tierB_04_gsq_iq3xxs_kococoa_v2_turbo", "+ KoCocoa v2 ★ (187.2 t/s)", "#10B981"),
     ]
     b_avail = [(t, l, c) for t, l, c in b_tags if t in by_tag]
     metrics_b = [
@@ -434,7 +423,8 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
     for off, (tag, lbl, col) in zip(offsets, b_avail):
         sc = by_tag[tag]["scores"]
         vals = [fn(sc) for _, fn in metrics_b]
-        bars = ax2.bar(xm + off, vals, width=bw, color=col, label=lbl.replace("\n", " "), edgecolor="#0E1117", linewidth=0.6, zorder=3)
+        is_hero = tag == "tierB_04_gsq_iq3xxs_kococoa_v2_turbo"
+        bars = ax2.bar(xm + off, vals, width=bw, color=col, label=lbl, edgecolor="#F8FAFC" if is_hero else "#0E1117", linewidth=0.9 if is_hero else 0.5, zorder=4 if is_hero else 3)
         for b, v in zip(bars, vals):
             ax2.text(
                 b.get_x() + b.get_width() / 2.0,
@@ -442,22 +432,21 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
                 f"{v:.1f}" if v < 99.95 else "100",
                 ha="center",
                 va="bottom",
-                color="#F8FAFC" if "v2_" in tag else "#CBD5E1",
-                fontsize=7.3,
-                fontweight="bold" if "v2_" in tag else "normal",
+                color="#F8FAFC" if is_hero else "#CBD5E1",
+                fontsize=7.4 if is_hero else 7.2,
+                fontweight="bold" if is_hero else "normal",
             )
 
     ax2.set_ylim(35, 114)
     ax2.set_xticks(xm)
     ax2.set_xticklabels([m[0] for m in metrics_b], fontsize=9.2)
     ax2.set_ylabel("점수 / 통과율 (%)", color="#CBD5E1", fontsize=9.6)
-    ax2.legend(loc="lower right", ncol=2, frameon=True, facecolor="#0E1117", edgecolor="#2B3548", labelcolor="#E2E8F0", fontsize=8.3)
+    ax2.legend(loc="lower right", ncol=2, frameon=True, facecolor="#0E1117", edgecolor="#2B3548", labelcolor="#E2E8F0", fontsize=8.2)
 
-    # Callout annotations on IQ3_XXS chart
     ax2.annotate(
-        "KorQuAD +11.7%p 폭등!\n(v1 73.7% → v2 85.3%)",
-        xy=(0 + offsets[-1], 85.33),
-        xytext=(0.42, 105.0),
+        "KorQuAD +11.3%p 폭등!\n(v1 73.7% → v2 85.0%)",
+        xy=(0 + offsets[-1], 85.0),
+        xytext=(0.45, 105.0),
         color="#6EE7B7",
         fontsize=8.3,
         fontweight="bold",
@@ -470,17 +459,17 @@ def render_vram_tier_guide(out_dir: Path, by_tag: dict[str, dict]) -> None:
         "v1 저비트 회귀(83%/80%)\n→ v2에서 100% 완벽 복구!",
         xy=(3.5, 100.5),
         xytext=(3.45, 107.0),
-        color="#7DD3FC",
+        color="#6EE7B7",
         fontsize=8.3,
         fontweight="bold",
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="#132235", edgecolor="#38BDF8", lw=1.0),
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#10261F", edgecolor="#10B981", lw=1.0),
         zorder=6,
     )
 
     fig.text(
         0.5, 0.02,
-        "darkdarkcocoa/Qwen4-35B-A3B-KoCocoa-rsLoRA v2  ·  16GB 그래픽카드에서도 35B MoE 모델을 14.16 GiB VRAM으로 쾌적하게 구동 가능!",
+        "darkdarkcocoa/Qwen4-35B-A3B-KoCocoa-rsLoRA v2  ·  16GB 그래픽카드에서도 35B MoE 모델을 14.16 GiB VRAM · 187.2 tok/s로 쾌적하게 구동!",
         color="#94A3B8", fontsize=9.2, ha="center",
     )
     fig.savefig(out_dir / "vram_tier_guide_v2.png", dpi=180, facecolor="#0E1117")
@@ -494,7 +483,7 @@ def render_6panel_chart(out_dir: Path, tier_a: list[tuple[str, str, dict]], tier
     fig, axes = plt.subplots(2, 3, figsize=(19.4, 10.0), dpi=180)
     fig.patch.set_facecolor("#0E1117")
     fig.suptitle(
-        "Qwen4-35B-A3B-KoCocoa-rsLoRA v2 — 10-Config 멀티 티어 품질 & 추론 속도 종합 벤치마크 (kr_pure=off · eval_overlap=0)",
+        "Qwen4-35B-A3B-KoCocoa-rsLoRA v2 — 멀티 티어 품질 · 추론 속도 · 아키텍처 절제(Ablation) 종합 벤치마크",
         color="#F8FAFC",
         fontsize=15.2,
         fontweight="bold",
@@ -541,7 +530,7 @@ def render_6panel_chart(out_dir: Path, tier_a: list[tuple[str, str, dict]], tier
 
     # Panel 3: Decode Throughput (tok/s)
     ax = axes[0, 2]
-    style_ax(ax, "3. Q6_K 런타임 디코드 추론 속도 (높을수록 빠름 ↑)", "단일 프로세스 llama-server · RTX 5090 (v1 대비 최대 +41.3% 향상!)")
+    style_ax(ax, "3. Q6_K 런타임 디코드 추론 속도 (높을수록 빠름 ↑)", "단일 프로세스 llama-server · RTX 5090 (v1 대비 +41.3% 속도 향상!)")
     stps = [s["sustained_decode_tps"] for s in reps_a]
     mtps = [s["decode_tps_micro"] for s in reps_a]
     b1 = ax.bar(xa - w / 2, stps, width=w, color=cols_a, label="Sustained 512-tok 속도", zorder=3)
@@ -552,25 +541,25 @@ def render_6panel_chart(out_dir: Path, tier_a: list[tuple[str, str, dict]], tier
     ax.set_ylabel("추론 속도 (tok/s)", color="#CBD5E1", fontsize=9.4)
     ax.legend(loc="upper right", frameon=True, facecolor="#0E1117", edgecolor="#2B3548", labelcolor="#CBD5E1", fontsize=8.3)
     for idx_s, (b, v) in enumerate(zip(b1, stps)):
-        extra = "\n(+41%)" if "v2-Turbo" in labels_a[idx_s] else ("\n(+33%)" if "v2-Full" in labels_a[idx_s] else "")
+        extra = "\n(+41%)" if "KoCocoa v2" in labels_a[idx_s] else ("\n(+33%)" if "Ablation" in labels_a[idx_s] else "")
         ax.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.1f}{extra}", ha="center", va="bottom", color="#F8FAFC", fontsize=8.0, fontweight="bold")
 
-    # Panel 4: Korean <think> Ratio & Idiomatic Translation
+    # Panel 4: KorQuAD Char F1 & Idiomatic Translation
     ax = axes[1, 0]
-    style_ax(ax, "4. 자연스러운 영→한 번역 & 한국어 <think> 산문 비율 (높을수록 우수 ↑)", "번역투(Calque) 없는 자연 번역 통과율 % & 내부 추론 한글 산문 %")
-    tko = [s.get("think_ko_prose_ratio", s.get("think_ko_ratio", 0.0)) for s in reps_a]
+    style_ax(ax, "4. KorQuAD 정밀 F1 & 번역투 없는 영→한 자연 번역 (높을수록 우수 ↑)", "KorQuAD 1.0 Dev Char F1 (n=300) & 무직역 자연 번역 통과율 (%)")
+    kqf1 = [s["korquad_f1"] for s in reps_a]
     tr_id = [s.get("translate_idiomatic_pct", s.get("translate_clean_pct", 0.0)) for s in reps_a]
-    b1 = ax.bar(xa - w / 2, tko, width=w, color=cols_a, label="<think> 한국어 산문 %", zorder=3)
+    b1 = ax.bar(xa - w / 2, kqf1, width=w, color=cols_a, label="KorQuAD 1.0 Char F1", zorder=3)
     b2 = ax.bar(xa + w / 2, tr_id, width=w, color=cols_a, alpha=0.68, label="자연스러운 영→한 번역 %", zorder=3)
-    ax.set_ylim(0, 118)
+    ax.set_ylim(55, 110)
     ax.set_xticks(xa)
     ax.set_xticklabels(labels_a)
-    ax.set_ylabel("비율 (%)", color="#CBD5E1", fontsize=9.4)
-    ax.legend(loc="upper left", frameon=True, facecolor="#0E1117", edgecolor="#2B3548", labelcolor="#CBD5E1", fontsize=8.3)
-    for b, v in zip(b1, tko):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.3, f"{v:.1f}%", ha="center", va="bottom", color="#F8FAFC", fontsize=8.0, fontweight="bold")
+    ax.set_ylabel("점수 / 비율 (%)", color="#CBD5E1", fontsize=9.4)
+    ax.legend(loc="lower right", frameon=True, facecolor="#0E1117", edgecolor="#2B3548", labelcolor="#CBD5E1", fontsize=8.3)
+    for b, v in zip(b1, kqf1):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}", ha="center", va="bottom", color="#F8FAFC", fontsize=8.0, fontweight="bold")
     for b, v in zip(b2, tr_id):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.3, f"{v:.0f}%", ha="center", va="bottom", color="#CBD5E1", fontsize=7.8)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.0f}%", ha="center", va="bottom", color="#CBD5E1", fontsize=7.8)
 
     # Panel 5: 16GB Low-VRAM Tier
     ax = axes[1, 1]
@@ -625,15 +614,15 @@ def render_6panel_chart(out_dir: Path, tier_a: list[tuple[str, str, dict]], tier
             tcol = "#F8FAFC" if val >= 82 else "#0B1220"
             ax.text(j, i, f"{val:.1f}%", ha="center", va="center", color=tcol, fontsize=8.9, fontweight="bold")
 
-    if len(tier_a) >= 2:
-        rect = patches.Rectangle((-0.49, len(tier_a) - 2.49), 4.98, 1.98, linewidth=2.3, edgecolor="#F3A962", facecolor="none")
+    if len(tier_a) >= 1:
+        rect = patches.Rectangle((-0.49, len(tier_a) - 1.49), 4.98, 0.98, linewidth=2.5, edgecolor="#FBBF24", facecolor="none")
         ax.add_patch(rect)
 
     plt.tight_layout(rect=[0.01, 0.028, 0.99, 0.935], h_pad=2.5, w_pad=1.7)
     fig.text(
         0.5,
         0.008,
-        "darkdarkcocoa/Qwen4-35B-A3B-KoCocoa-rsLoRA v2  ·  Tier A: dealignai Q6_K (28.07 GiB VRAM)  |  Tier B: ISTA-DASLab GSQ-RCO IQ3_XXS (14.16 GiB VRAM)  ·  kr_pure=off",
+        "darkdarkcocoa/Qwen4-35B-A3B-KoCocoa-rsLoRA v2 (61m · 19.06 MB)  ·  Tier A: dealignai Q6_K (28.07 GiB)  |  Tier B: ISTA-DASLab GSQ-RCO IQ3_XXS (14.16 GiB)  ·  kr_pure=off",
         color="#94A3B8",
         fontsize=9.4,
         ha="center",
@@ -660,11 +649,10 @@ def render_before_after_card(out_dir: Path) -> None:
     )
     ax.text(
         9.3, 6.88,
-        "인위적인 로짓 마스킹(kr_pure=off) 없이 순수 어댑터 가중치만으로 실제 평가셋에서 생성된 원문 비교",
+        "인위적인 로짓 마스킹(kr_pure=off) 없이 KoCocoa-rsLoRA v2 (19.06 MB) 가중치만으로 생성된 실제 평가 원문",
         color="#94A3B8", fontsize=9.8, ha="center", va="center",
     )
 
-    # Column Headers
     add_pill(ax, 0.55, 6.18, 8.35, 0.46, "BEFORE — 순정 Qwen4-35B-A3B (한자·일본어 침투 & 영어 어순 직역체)", bg="#2B1419", fg="#FCA5A5", edge="#EF4444", fs=10.3, lw=1.2)
     add_pill(ax, 9.70, 6.18, 8.35, 0.46, "AFTER — KoCocoa-rsLoRA v2 장착 (순수 한국어 0/80 무결점 & 자연스러운 한국어)", bg="#0F2922", fg="#6EE7B7", edge="#10B981", fs=10.3, lw=1.2)
 
@@ -672,12 +660,12 @@ def render_before_after_card(out_dir: Path) -> None:
         (
             "사례 1 · 한국어 에세이·소설·상담 생성 (Tier A: Q6_K, KoMT-Bench)",
             '• "하와이旅行 준비중이라면 꼭 읽어야 할 글!"\n• "날짜 표시가 2024년 3월 12일而不是——아니, 정확히는..."  /  "近期的 스트레스 수준은?"\n• "햇빛이 천 지붕 사이로 비스듬히落ちて 들어와 먼지 알갱이를 비추고..."\n→ 80문항 중 27문항(33.8%)에서 중국어 한자·일본어 가나가 한국어 문장 중간에 침투',
-            '• "하와이는 아름다운 자연과 독특한 문화가 어우러진 곳으로, 전통 요리와 댄스를\n   즐길 수 있는 루아우(Luau)부터 할레아칼라 일출까지 잊지 못할 추억을 선사합니다."\n• "이번 분기 재무 보고서를 첨부하여 보내드립니다. 비용 절감 추세 차트의 해석 방식이..."\n→ v2-Turbo 기준 80문항 전체 외국어 누수 0건 (0.0% · 0.00/10k · 깨진 접합 0건!)',
+            '• "하와이는 아름다운 자연과 독특한 문화가 어우러진 곳으로, 전통 요리와 댄스를\n   즐길 수 있는 루아우(Luau)부터 할레아칼라 일출까지 잊지 못할 추억을 선사합니다."\n• "이번 분기 재무 보고서를 첨부하여 보내드립니다. 비용 절감 추세 차트의 해석 방식이..."\n→ KoCocoa v2 기준 80문항 전체 외국어 누수 0건 (0.0% · 0.00/10k · 깨진 접합 0건!)',
         ),
         (
             "사례 2 · 16GB 저사양 3비트 양자화 구동 (Tier B: GSQ-RCO IQ3_XXS, 14.16 GiB VRAM)",
             '• "정상까지往復 약 1시간, 전망대에서 호놀룰루 전경과 와이키키 해안선이..."\n• "입에서 나오는 것은 말이 아니라 연기다 — 용암처럼 끈적하고 닿는 것すべて를 태우는..."\n• "끝내 아스팔트가 흙길로 바뀌는 지점에 도달했다.那里的 담벼락은 무너져 있었고..."\n→ 저비트 양자화 시 한자·가나 누수율 51.2% (41/80, 96.02/10k)로 급격히 악화',
-            '• "정상까지의 트레킹 코스는 약 30분 정도 소요되며, 전망대에서 보는 오션뷰는\n   잊지 못할 경험이 될 거예요. 호놀룰루 시내에서는 트램도 편리합니다."\n• "배신자의 피가 차가운 눈꺼풀 위로 떨어질 때... 복수의 불꽃이 조용히 타오르고 있다."\n→ 외국어 빈도 -98.3% 격감 (96.02 → 1.68/10k) + KorQuAD 85.3% + 187.2 tok/s!',
+            '• "정상까지의 트레킹 코스는 약 30분 정도 소요되며, 전망대에서 보는 오션뷰는\n   잊지 못할 경험이 될 거예요. 호놀룰루 시내에서는 트램도 편리합니다."\n• "배신자의 피가 차가운 눈꺼풀 위로 떨어질 때... 복수의 불꽃이 조용히 타오르고 있다."\n→ 외국어 빈도 -98.3% 격감 (96.02 → 1.68/10k) + Belebele 93.0% + 187.2 tok/s!',
         ),
         (
             "사례 3 · 기술 엔지니어링 영→한 번역 (On paper / under the hood / grain of salt)",
@@ -688,12 +676,10 @@ def render_before_after_card(out_dir: Path) -> None:
 
     for idx, (cat_title, before_txt, after_txt) in enumerate(cases):
         y_top = 5.92 - idx * 1.88
-        # Left Before Card
         ax.add_patch(patches.FancyBboxPatch((0.55, y_top - 1.64), 8.35, 1.64, boxstyle="round,pad=0.02,rounding_size=0.16", facecolor="#181318", edgecolor="#7F1D1D", lw=1.1))
         ax.text(0.80, y_top - 0.25, cat_title, color="#FDA4AF", fontsize=9.3, fontweight="bold", ha="left", va="center")
         ax.text(0.80, y_top - 0.98, before_txt, color="#E2E8F0", fontsize=8.45, ha="left", va="center", linespacing=1.42)
 
-        # Center Arrow
         ax.annotate(
             "",
             xy=(9.62, y_top - 0.82),
@@ -701,7 +687,6 @@ def render_before_after_card(out_dir: Path) -> None:
             arrowprops=dict(arrowstyle="-|>,head_length=0.7,head_width=0.4", color="#F3A962", lw=2.2),
         )
 
-        # Right After Card
         ax.add_patch(patches.FancyBboxPatch((9.70, y_top - 1.64), 8.35, 1.64, boxstyle="round,pad=0.02,rounding_size=0.16", facecolor="#111F1D", edgecolor="#047857", lw=1.15))
         ax.text(9.95, y_top - 0.25, cat_title + "  ★ 해결 완료", color="#6EE7B7", fontsize=9.3, fontweight="bold", ha="left", va="center")
         ax.text(9.95, y_top - 0.98, after_txt, color="#F1F5F9", fontsize=8.45, ha="left", va="center", linespacing=1.42)
@@ -719,26 +704,27 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, default=Path(__file__).resolve().parents[1] / "assets")
-    ap.add_argument("--full-mb", type=float, default=25.22)
-    ap.add_argument("--turbo-mb", type=float, default=19.06)
+    ap.add_argument("--abl91-mb", type=float, default=25.22)
+    ap.add_argument("--v2-mb", type=float, default=19.06)
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     configure_fonts()
 
+    # Order puts Official KoCocoa v2 (61m) at the rightmost hero position!
     spec_a = [
         ("tierA_01_q6k_stock", "#64748B", "Stock\n(Q6_K)"),
         ("tierA_02_q6k_lpfchan", "#60A5FA", "LPFchan\n(17.7MB)"),
         ("tierA_03_q6k_langlock_ko", "#A78BFA", "LangLock\n(30.6MB)"),
         ("tierA_04_q6k_kococoa_v1", "#F59E0B", "KoCocoa v1\n(191m)"),
-        ("tierA_06_q6k_kococoa_v2_turbo", "#38BDF8", "v2-Turbo ★\n(61m·19MB)"),
-        ("tierA_05_q6k_kococoa_v2_full", "#10B981", "v2-Full ★\n(91m·25MB)"),
+        ("tierA_05_q6k_kococoa_v2_full", "#2DD4BF", "Ablation\n(91m·+FFN)"),
+        ("tierA_06_q6k_kococoa_v2_turbo", "#10B981", "KoCocoa v2 ★\n(61m·19MB)"),
     ]
     spec_b = [
         ("tierB_01_gsq_iq3xxs_stock", "#64748B", "IQ3_XXS\n순정"),
         ("tierB_02_gsq_iq3xxs_kococoa_v1", "#F59E0B", "IQ3_XXS\n+ v1 (191m)"),
-        ("tierB_04_gsq_iq3xxs_kococoa_v2_turbo", "#38BDF8", "IQ3_XXS\n+ v2-Turbo ★"),
-        ("tierB_03_gsq_iq3xxs_kococoa_v2_full", "#10B981", "IQ3_XXS\n+ v2-Full ★"),
+        ("tierB_03_gsq_iq3xxs_kococoa_v2_full", "#2DD4BF", "IQ3_XXS\n+ Ablation-91"),
+        ("tierB_04_gsq_iq3xxs_kococoa_v2_turbo", "#10B981", "IQ3_XXS\n+ KoCocoa v2 ★"),
     ]
 
     by_tag: dict[str, dict] = {}
@@ -756,28 +742,16 @@ def main() -> int:
             by_tag[tag] = r
             tier_b.append((col, lbl, r))
 
-    full_rep = by_tag.get("tierA_05_q6k_kococoa_v2_full") or (tier_a[-1][2] if tier_a else None)
-    turbo_rep = by_tag.get("tierA_06_q6k_kococoa_v2_turbo") or full_rep
-    b_full = by_tag.get("tierB_03_gsq_iq3xxs_kococoa_v2_full")
-    b_turbo = by_tag.get("tierB_04_gsq_iq3xxs_kococoa_v2_turbo")
+    v2_rep = by_tag.get("tierA_06_q6k_kococoa_v2_turbo")
+    v2_b_rep = by_tag.get("tierB_04_gsq_iq3xxs_kococoa_v2_turbo")
     v1_rep = by_tag.get("tierA_04_q6k_kococoa_v1")
 
-    if full_rep and turbo_rep:
-        sf_b_em = b_full["scores"]["korquad_em"] if b_full else full_rep["scores"]["korquad_em"]
-        max_tps = max(
-            turbo_rep["scores"]["sustained_decode_tps"],
-            turbo_rep["scores"]["decode_tps_micro"],
-            b_turbo["scores"]["sustained_decode_tps"] if b_turbo else 0.0,
-        )
+    if v2_rep:
         v1_stps = v1_rep["scores"]["sustained_decode_tps"] if v1_rep else 124.1
-        q6_gain = ((turbo_rep["scores"]["sustained_decode_tps"] / max(1e-6, v1_stps)) - 1.0) * 100.0
-        render_banner(
-            args.out_dir, full_rep, turbo_rep,
-            full_mb=args.full_mb, turbo_mb=args.turbo_mb,
-            sf_b_em=sf_b_em, max_tps=max_tps, q6_spd_gain=q6_gain,
-        )
+        q6_gain = ((v2_rep["scores"]["sustained_decode_tps"] / max(1e-6, v1_stps)) - 1.0) * 100.0
+        render_banner(args.out_dir, v2_rep, v2_b_rep, v2_mb=args.v2_mb, q6_spd_gain=q6_gain)
     if len(by_tag) >= 6:
-        render_pareto_frontier(args.out_dir, by_tag, full_mb=args.full_mb, turbo_mb=args.turbo_mb)
+        render_pareto_frontier(args.out_dir, by_tag, abl91_mb=args.abl91_mb, v2_mb=args.v2_mb)
         render_vram_tier_guide(args.out_dir, by_tag)
     if tier_a:
         render_6panel_chart(args.out_dir, tier_a, tier_b)

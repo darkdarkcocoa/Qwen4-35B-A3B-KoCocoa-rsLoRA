@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Run ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO-GGUF (IQ3_XXS ~14.15 GiB GPU VRAM, fits 16 GB GPUs!)
-# with KoCocoa-rsLoRA v2-Turbo (19.06 MB, 61 projections) or v2-Full (25.22 MB, 91 projections).
+# Run ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO-GGUF (IQ3_XXS ~14.16 GiB GPU VRAM, fits 16 GB GPUs!)
+# with KoCocoa-rsLoRA v2 (19.06 MB, 61 surgical projections, 187.2 tok/s).
 set -euo pipefail
 
 GSQ_GGUF="${1:-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf}"
-LORA_GGUF="${2:-qwen4-35b-a3b-kococoa-v2-turbo-f16.gguf}"
+LORA_GGUF="${2:-qwen4-35b-a3b-kococoa-v2-f16.gguf}"
 PORT="${PORT:-8080}"
 
 exec llama-server \

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Run any standard Qwen4-35B-A3B GGUF with KoCocoa-rsLoRA v2 (Full-91 25.22 MB or Turbo-61 19.06 MB, scale=1.0).
+# Run any standard Qwen4-35B-A3B GGUF with KoCocoa-rsLoRA v2 (19.06 MB, 61 surgical projections, scale=1.0).
 set -euo pipefail
 
 BASE_GGUF="${1:-Qwen4-35B-A3B-Q4_K_XL.gguf}"
-LORA_GGUF="${2:-qwen4-35b-a3b-kococoa-v2-full-f16.gguf}"
+LORA_GGUF="${2:-qwen4-35b-a3b-kococoa-v2-f16.gguf}"
 PORT="${PORT:-8080}"
 
 exec llama-server \
