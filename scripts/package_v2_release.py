@@ -264,6 +264,10 @@ model-index:
 
 ## What's New in v2? (Dual-Edition: `Full-91` & `Turbo-61`)
 
+<div align="center">
+  <img src="assets/pareto_frontier_v2.png" alt="KoCocoa-rsLoRA v2 Pareto Frontier: Speed vs Korean Quality & Kernel Reduction" width="100%">
+</div>
+
 In v1 (`33.05 MB`, 191 dense+head modules), attaching `--lora` at runtime improved Korean accuracy dramatically (`Belebele 81.0% → 92.0%`), but launching 191 separate `ggml` LoRA matrix-vector kernels per generated token introduced noticeable memory-bandwidth overhead.
 
 Through an empirical **Frobenius & per-element RMS delta-energy audit** of all 191 v1 tensors, we discovered:
@@ -285,6 +289,10 @@ We therefore ship **two purpose-built, cleanly trained v2 editions** in the same
 ---
 
 ## Hardware Tier Guide (12GB / 16GB / 24GB / 32GB+ VRAM)
+
+<div align="center">
+  <img src="assets/vram_tier_guide_v2.png" alt="KoCocoa-rsLoRA v2 Hardware VRAM Tier Guide (12GB-32GB+) & 16GB GSQ-RCO IQ3_XXS Benchmark" width="100%">
+</div>
 
 Every tier keeps the 20.5B N-gram `per_layer_token_embd.weight` (PLE) table in system RAM / SSD mmap (`0 GB` GPU VRAM cost!) while running active MoE/Attention weights on GPU:
 
@@ -361,6 +369,12 @@ model = PeftModel.from_pretrained(model, "{repo_id}", subfolder="peft")
 ### Tier B — 16 GB Consumer VRAM Host (`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `IQ3_XXS`, Measured `{gsq_vram_gib} GiB` VRAM)
 
 {table_b}
+
+### Real Generation Comparison — Before (Stock) vs. After (`KoCocoa-rsLoRA v2`, `kr_pure=off`)
+
+<div align="center">
+  <img src="assets/before_after_samples_v2.png" alt="Real Benchmark Output Before vs After Comparison" width="100%">
+</div>
 
 ---
 
